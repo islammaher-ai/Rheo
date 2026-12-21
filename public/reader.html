@@ -1,0 +1,64 @@
+<style>
+main{max-width:1320px;margin:auto;padding:clamp(16px,4vw,56px)}
+.topbar{position:static;flex-wrap:wrap;height:auto;padding:16px;margin-bottom:36px}
+.brand{padding:0;margin-right:auto}
+.board{padding-top:14px}
+.column{flex:1 0 275px;max-height:none}
+.task,.col-title{cursor:default}
+.task h4,.col-title{overflow-wrap:anywhere;white-space:normal}
+#title{margin-bottom:8px}
+#summary{color:var(--text-3)}
+</style>
+<main>
+<header class="topbar">
+<div class="brand"><div class="brand-mark"><svg class="icon"><use href="#i-layers"/></svg></div><div><div class="brand-name">Flowlane</div><div class="brand-sub">View only</div></div></div>
+<select class="select" id="switch" aria-label="Board" hidden></select>
+<a class="btn btn-outline" target="_top" href="/signin-with-chatgpt?return_to=%2F">Owner sign in</a>
+</header>
+<h1 id="title">Loading board…</h1><p id="summary"></p>
+<div class="board" id="viewer"></div>
+</main>
+<script>
+const get=id=>document.getElementById(id)
+function el(tag,cls,text){
+ const node=document.createElement(tag)
+ node.className=cls
+ if(text!==undefined)node.textContent=text
+ return node
+}
+function draw(board){
+ get('title').textContent=board.name
+ get('summary').textContent=board.columns.reduce((n,c)=>n+c.tasks.length,0)+' tasks across '+board.columns.length+' columns'
+ get('viewer').replaceChildren()
+ board.columns.forEach((c,i)=>{
+  const col=el('section','column'),head=el('header','col-head'),dot=el('span','col-dot')
+  dot.style.background=['#9096AB','#3C8DF0','#00B894','#6C5CE7'][i%4]
+  head.append(dot,el('h2','col-title',c.title),el('span','col-count',c.tasks.length))
+  const list=el('div','col-body')
+  for(const task of c.tasks){
+   const card=el('article','task'),labels=el('div','labels')
+   for(const l of task.labels){
+    const tag=el('span','tag',l)
+    tag.style.cssText='background:#efecff;color:#6150cd'
+    labels.append(tag)
+   }
+   if(task.labels.length)card.append(labels)
+   const priority=el('span','prio p-'+task.priority)
+   priority.append(el('i',''),task.priority)
+   card.append(el('h4','',task.title),priority)
+   list.append(card)
+  }
+  if(!c.tasks.length)list.append(el('div','col-empty','No tasks'))
+  col.append(head,list)
+  get('viewer').append(col)
+ })
+}
+fetch('/published').then(r=>{if(!r.ok)throw Error();return r.json()}).then(boards=>{
+ if(!boards.length){get('title').textContent='No public boards';return}
+ const select=get('switch')
+ boards.forEach((b,i)=>select.add(new Option(b.name,i)))
+ select.hidden=boards.length<2
+ select.onchange=()=>draw(boards[select.value])
+ draw(boards[0])
+}).catch(()=>get('title').textContent='Board unavailable. Refresh to retry.')
+</script></body></html>
