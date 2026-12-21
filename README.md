@@ -1,6 +1,6 @@
 # Flowlane Kanban
 
-Open https://rheo-playbook.lovablecoati16.chatgpt.site/ and choose Owner sign in. The owner can manage visibility under Board options. New boards are private. On published boards the board name, column names, active task titles, priorities and labels are visible to visitors. Descriptions, comments, attachments, activity, checklists, assignees, dates, archives and settings remain private. Attachments retain file names and sizes only, as in the supplied HTML.
+Open https://rheo-kanban.lovablecoati16.chatgpt.site/ and choose Owner sign in. The owner can manage visibility under Board options. New boards are private. On published boards the board name, column names, active task titles, priorities and labels are visible to visitors. Descriptions, comments, attachments, activity, checklists, assignees, dates, archives and settings remain private. Attachments retain file names and sizes only, as in the supplied HTML.
 
 The owner workspace uses a single versioned JSON document in Rheo27, public.kanban_workspace. A conflicting save stops instead of replacing a newer revision. Export your board from Board options before discarding a conflicting local draft. Clear the rheo.kanban.pending storage key and reload to use the server version.
 
