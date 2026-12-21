@@ -393,6 +393,20 @@ html[data-theme="dark"] .toast{background:#2A2F40;}
 }
 #syncbar{text-align:right;color:var(--text-2);padding:10px 24px 0;font-size:13px}#syncbar a{color:var(--purple)}
 #visibility{color:var(--purple);font-weight:600;font-size:13px;margin-top:5px}
+#taskOverlay .modal{display:flex;flex-direction:column;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);min-width:0}
+#taskOverlay .modal-body{min-height:0;overflow:auto;overscroll-behavior:contain}
+#taskOverlay .modal-body>*{flex-shrink:0;min-width:0}
+#taskOverlay .modal-head,#taskOverlay .modal-foot{flex:none}
+#taskOverlay .modal-foot{flex-wrap:wrap}
+@media(max-width:660px){
+ #taskOverlay{padding:10px}
+ #taskOverlay .modal{max-height:calc(100dvh - 20px)}
+ #taskOverlay .modal-foot{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:10px}
+ #taskOverlay .modal-foot .spacer{display:none}
+ #taskOverlay .modal-foot button{grid-column:span 2;justify-content:center;padding:10px 2px}
+ #taskOverlay .modal-foot [data-close],#taskOverlay #btnSaveTask{grid-column:span 3}
+}
+@media(max-width:410px){#taskOverlay .modal-foot .icon{display:none}}
 </style>
 </head>
 <body>
