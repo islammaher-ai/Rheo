@@ -10,6 +10,8 @@ The server listens on loopback only. Anyone with access to this local server can
 
 ## Online version
 
-Run node build.mjs with Node 22+ to bundle the UI and worker.mjs into worker/index.js for Cloudflare Workers on ChatGPT Sites. Use owner-only Sites access for all routes. The platform enforces sign-in. Configure PLAYBOOK_ACCESS as a secret matching the private local key. Both versions use the same Supabase data. Never use this worker on a public route. A GitHub update alone does not publish a new version.
+Run node build.mjs with Node 22+ to bundle the UI and worker.mjs into worker/index.js for Cloudflare Workers on ChatGPT Sites. Use ChatGPT Sites with trusted authenticated identity headers. Configure OWNER_EMAIL as the lowercase verified owner email and PLAYBOOK_ACCESS as a secret matching the private local key. Both versions use the same Supabase data. Keep the worker behind Sites and disable direct origin access. Never deploy older versions with public access.
+
+Anyone with the link can read published text and prompts. Changes to those fields become public on save. Only the owner can use /entries and /seed. Notes, completion, OS and expanded sections stay private. Readers can switch OS and expand sections locally. Use /?preview=1 to preview the public layout when signed in. Never put private notes in editable playbook text. A GitHub update alone does not publish a new version.
 
 For a separate installation generate your own 32-byte random hex secret and replace the SHA-256 digest in schema.sql with the digest of its hex string before applying to an empty project. Update the project URL and publishable key in both servers.
