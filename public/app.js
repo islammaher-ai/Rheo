@@ -1,5 +1,6 @@
 'use strict'
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
+const reader=document.body.dataset.reader==='true'
 const entries=new Map(), pending=new Map(), prefix='rheo.pending.'
 const statusEl=$('#sync'), retry=$('#retry'), edit=$('#edit'), writer=$('#writer'), draft=$('#draft')
 let ready=false,busy=false,timer,active
@@ -82,6 +83,7 @@ fields.forEach((el,index)=>{
     if(value===initial)el.replaceChildren(...original.cloneNode(true).childNodes)
     else renderText(el,value)
   })
+  if(reader)return
   function openEditor(e){
     if(edit.getAttribute('aria-pressed')!=='true')return
     e.preventDefault()
@@ -94,6 +96,7 @@ fields.forEach((el,index)=>{
   el.addEventListener('click',openEditor)
   el.addEventListener('keydown',e=>{if(e.key==='Enter')openEditor(e)})
 })
+if(!reader){
 draft.oninput=()=>{
   entries.get(active).render(draft.value)
   change(active,draft.value)
@@ -105,15 +108,17 @@ edit.onclick=()=>{
   edit.textContent=enabled?'Finish editing':'Edit text'
   fields.forEach(el=>enabled?el.tabIndex=0:el.removeAttribute('tabindex'))
 }
-const os=$('#osSelect')
-os.disabled=true
-register('os','mac',v=>{os.value=v;os.dispatchEvent(new Event('change'))})
-os.addEventListener('change',()=>change('os',os.value))
+}
 function progress(){
   const count=all('.study input:checked').length
   $('#count').textContent=count+' / 7 complete'
   $('#desk progress').value=count
 }
+const os=$('#osSelect')
+if(!reader){
+os.disabled=true
+register('os','mac',v=>{os.value=v;os.dispatchEvent(new Event('change'))})
+os.addEventListener('change',()=>change('os',os.value))
 all('.stepbody').forEach((body,i)=>{
   const bar=document.createElement('div')
   bar.className='study'
@@ -130,9 +135,20 @@ all('details').forEach((el,i)=>{
   register('open_'+i,'true',v=>el.open=v==='true')
   el.ontoggle=()=>{if(entries.get('open_'+i).value!==String(el.open))change('open_'+i,String(el.open))}
 })
+}
 async function init(){
   status('Connecting…')
   try{
+    if(reader){
+      os.disabled=false
+      const published=new Map((await api('published')).map(r=>[r.entry_key,r.value]))
+      for(const [key,e] of entries){
+        if(!published.has(key))throw Error('Missing published field')
+        e.render(published.get(key))
+      }
+      status('View only')
+      return
+    }
     let rows=await api('entries')
     const known=new Set(rows.map(row=>row.entry_key))
     const missing=Array.from(entries,([entry_key,e])=>({entry_key,value:e.initial})).filter(r=>!known.has(r.entry_key))
