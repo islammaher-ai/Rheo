@@ -10,7 +10,7 @@ export default {
   if(!env.PLAYBOOK_ACCESS)return respond('Missing configuration',503)
   const headers={apikey:'sb_publishable_gIua65xSl2RBQTWf5Bpaeg_vfeVKJjs','x-playbook-access':env.PLAYBOOK_ACCESS,'Content-Type':'application/json'}
   try{
-   const opts={headers,method:req.method,redirect:'error'}
+   const opts={headers,method:req.method,redirect:'manual'}
    if(req.method==='POST'){
     const rows=await req.json()
     if(!Array.isArray(rows)||!rows.length||rows.length>200||!rows.every(r=>typeof r.entry_key==='string'&&typeof r.value==='string'))return respond('Invalid input',400)
@@ -20,6 +20,6 @@ export default {
    const result=await fetch(endpoint,opts)
    if(!result.ok)return respond('Database request failed',502)
    return respond(await result.text(),200,'application/json')
-  }catch{return respond('Request failed',503)}
+  }catch(error){console.error(error.message);return respond('Request failed',503)}
  }
 }
